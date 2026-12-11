@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    name: verify (gofmt, vet, build, race tests)
+    name: verify (gofmt, vet, build, race tests, staticcheck, govulncheck)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,3 +29,15 @@ jobs:
       - run: go build ./...
       - run: go mod tidy -diff
       - run: CGO_ENABLED=1 go test -race -count=1 ./...
+      # Pinned versions, built with the go.mod toolchain (GOTOOLCHAIN=local),
+      # as in province's CI: otherwise staticcheck cannot load the newer
+      # standard library.
+      - name: Install staticcheck and govulncheck
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+          go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - run: staticcheck ./...
+      - run: govulncheck ./...

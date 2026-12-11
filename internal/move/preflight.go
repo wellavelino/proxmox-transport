@@ -29,7 +29,7 @@ type Mover struct {
 	Log    io.Writer
 }
 
-// Opts are the guest move flags.
+// Opts are the move command's flags.
 type Opts struct {
 	VMID    int
 	From    string
@@ -59,7 +59,7 @@ type plan struct {
 
 func (m *Mover) logf(format string, a ...any) {
 	if m.Log != nil {
-		fmt.Fprintf(m.Log, "province: "+format+"\n", a...)
+		fmt.Fprintf(m.Log, "proxmox-transport: "+format+"\n", a...)
 	}
 }
 
@@ -70,7 +70,7 @@ func gib(n int64) string { return fmt.Sprintf("%.1f GiB", float64(n)/(1<<30)) }
 // preflight checks everything it can without changing anything.
 func (m *Mover) preflight(ctx context.Context, o Opts) (*plan, error) {
 	if !o.Yes {
-		return nil, errs.Refusedf("guest move stops guest %d on %s: pass --yes", o.VMID, o.From)
+		return nil, errs.Refusedf("move stops guest %d on %s: pass --yes", o.VMID, o.From)
 	}
 	if o.VMID <= 0 {
 		return nil, errs.Refusedf("vmid must be a positive number")
@@ -91,11 +91,6 @@ func (m *Mover) preflight(ctx context.Context, o Opts) (*plan, error) {
 	to, err := m.Cfg.HostByName(o.To)
 	if err != nil {
 		return nil, &errs.Error{Kind: errs.Refused, Err: err}
-	}
-	for _, h := range []config.Host{from, to} {
-		if h.IsIncus() {
-			return nil, errs.Refusedf("guest move works between Proxmox hosts only; %s is an incus host", h.Name)
-		}
 	}
 	// Both hosts' API tokens must be present before anything is asked.
 	srcAPI, err := m.Client(from)

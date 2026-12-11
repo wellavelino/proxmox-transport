@@ -29,10 +29,19 @@ import (
 func Main(args []string, stdout, stderr io.Writer) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	return execute(ctx, args, stdout, stderr, nil)
+}
+
+// execute is Main with the Mover factory injectable: nil builds the real one
+// from the config, tests pass one backed by fakes.
+func execute(ctx context.Context, args []string, stdout, stderr io.Writer, newMover func(*app) (*move.Mover, error)) int {
 	red := secrets.FromEnvValues(os.Getenv)
 	errw := red.Writer(stderr)
 	defer errw.Flush()
-	a := &app{red: red, stdout: stdout, stderr: errw}
+	a := &app{red: red, stdout: stdout, stderr: errw, newMover: newMover}
+	if a.newMover == nil {
+		a.newMover = (*app).realMover
+	}
 	root := a.rootCmd()
 	root.SetArgs(args)
 	err := root.ExecuteContext(ctx)
@@ -52,6 +61,7 @@ type app struct {
 	stderr     io.Writer
 	json       bool
 	configPath string
+	newMover   func(*app) (*move.Mover, error)
 }
 
 func (a *app) rootCmd() *cobra.Command {
@@ -73,7 +83,9 @@ func (a *app) rootCmd() *cobra.Command {
 	return root
 }
 
-func (a *app) mover() (*move.Mover, error) {
+func (a *app) mover() (*move.Mover, error) { return a.newMover(a) }
+
+func (a *app) realMover() (*move.Mover, error) {
 	cfg, err := config.Load(a.configPath)
 	if err != nil {
 		return nil, &errs.Error{Kind: errs.Refused, Err: err}

@@ -75,7 +75,7 @@ func (m *Mover) Move(ctx context.Context, o Opts) (*Result, error) {
 		return nil, fmt.Errorf("guest %d was restored (stopped) on %s as %d, but setting onboot=0 on the source failed: %w; the target was not started and the dump %s is kept; set it by hand on %s before starting the target, do not re-run the move",
 			o.VMID, p.to.Name, p.targetID, err, p.dumpPath, p.from.Name)
 	}
-	res.Source = fmt.Sprintf("stopped, onboot=0 (kept as rollback; once you are happy with the copy on %s, remove it with `province guest prune %d --host %s --yes`)",
+	res.Source = fmt.Sprintf("stopped, onboot=0 (kept as rollback; once you are happy with the copy on %s, remove it with `proxmox-transport prune %d --host %s --yes`)",
 		p.to.Name, o.VMID, p.from.Name)
 	if p.targetID != o.VMID {
 		res.Note = fmt.Sprintf("restored as vmid %d; the MAC address in the archive's config is kept, so DHCP gives it the same IP", p.targetID)
