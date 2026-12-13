@@ -43,7 +43,7 @@ type ExitError struct {
 	Stderr string // tail of the process's stderr
 	// Guest: the command ran inside an env, so Stderr is the guest's text.
 	// Error() leaves it out and GuestOutput returns it, so it reaches
-	// --json as data (guest_output), never as part of province's message.
+	// --json as data (guest_output), never as part of proxmox-transport's message.
 	Guest bool
 }
 

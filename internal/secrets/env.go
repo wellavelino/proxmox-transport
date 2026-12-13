@@ -1,5 +1,5 @@
 // Package secrets reads secrets from the environment and scrubs them from
-// any text province prints.
+// any text proxmox-transport prints.
 package secrets
 
 import (

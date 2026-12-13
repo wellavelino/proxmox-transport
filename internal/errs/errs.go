@@ -37,7 +37,7 @@ func Preflightf(format string, a ...any) error {
 	return &Error{Kind: Preflight, Err: fmt.Errorf(format, a...)}
 }
 
-// guestError is an error whose message is province's own, with text a
+// guestError is an error whose message is proxmox-transport's own, with text a
 // guest produced kept beside it.
 type guestError struct {
 	err    error

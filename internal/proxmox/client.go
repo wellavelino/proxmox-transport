@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-// Client is the read-only API surface province uses.
+// Client is the read-only API surface proxmox-transport uses.
 type Client interface {
 	ListGuests(ctx context.Context, node string) ([]Guest, error)
 	GuestStatus(ctx context.Context, node, typ string, vmid int) (string, error)

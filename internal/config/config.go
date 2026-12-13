@@ -39,9 +39,6 @@ type Host struct {
 	TokenEnv string `yaml:"token_env"`
 }
 
-// IsIncus reports false; proxmox-transport only operates on Proxmox hosts.
-func (Host) IsIncus() bool { return false }
-
 // Load reads, defaults, and validates the site YAML at path.
 func Load(path string) (*Config, error) {
 	if path == "" {

@@ -13,7 +13,7 @@ import (
 )
 
 // waitDelay bounds how long Wait lingers on I/O after the process exits or
-// is killed, so a stdin reader that never ends cannot hang province.
+// is killed, so a stdin reader that never ends cannot hang proxmox-transport.
 const waitDelay = 10 * time.Second
 
 // Local runs commands as local processes.

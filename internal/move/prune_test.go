@@ -131,7 +131,7 @@ func TestPruneSkipsHostsWithoutTokenInCopyCheck(t *testing.T) {
 func TestMoveOutputPointsAtPrune(t *testing.T) {
 	r := newRig(t)
 	res, err := r.m.Move(ctx, opts())
-	if err != nil || !strings.Contains(res.Source, "province guest prune 105 --host pve1 --yes") {
+	if err != nil || !strings.Contains(res.Source, "proxmox-transport prune 105 --host pve1 --yes") {
 		t.Fatalf("source = %q, %v", res.Source, err)
 	}
 }

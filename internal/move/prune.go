@@ -8,7 +8,7 @@ import (
 	"github.com/wellavelino/proxmox-transport/internal/proxmox"
 )
 
-// PruneOpts are the guest prune flags.
+// PruneOpts are the prune command's flags.
 type PruneOpts struct {
 	VMID  int
 	Host  string
@@ -18,7 +18,7 @@ type PruneOpts struct {
 	EnvAt func(host string, vmid int) (string, error)
 }
 
-// PruneResult is the outcome of guest prune.
+// PruneResult is the outcome of prune.
 type PruneResult struct {
 	VMID      int      `json:"vmid"`
 	Host      string   `json:"host"`
@@ -35,7 +35,7 @@ type PruneResult struct {
 // guest of the same name on another host. Every check is a read.
 func (m *Mover) Prune(ctx context.Context, o PruneOpts) (*PruneResult, error) {
 	if !o.Yes {
-		return nil, errs.Refusedf("guest prune deletes guest %d and its disks on %s: pass --yes", o.VMID, o.Host)
+		return nil, errs.Refusedf("prune deletes guest %d and its disks on %s: pass --yes", o.VMID, o.Host)
 	}
 	if o.VMID <= 0 {
 		return nil, errs.Refusedf("vmid must be a positive number")
@@ -43,9 +43,6 @@ func (m *Mover) Prune(ctx context.Context, o PruneOpts) (*PruneResult, error) {
 	h, err := m.Cfg.HostByName(o.Host)
 	if err != nil {
 		return nil, &errs.Error{Kind: errs.Refused, Err: err}
-	}
-	if h.IsIncus() {
-		return nil, errs.Refusedf("guest prune works on Proxmox hosts only; %s is an incus host", h.Name)
 	}
 	if o.EnvAt != nil {
 		name, err := o.EnvAt(h.Name, o.VMID)
