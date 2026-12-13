@@ -15,6 +15,6 @@ import (
 // that ignores SIGTERM, must not outlive Exec's context.
 func TestExecCancelKillsTheSSHClient(t *testing.T) {
 	runtest.ExpectKilledOnCancel(t, "ssh", func(ctx context.Context) error {
-		return (&SSHHost{Runner: run.Local{}, Target: sshx.Target{Dest: "pve1"}}).Exec(ctx, 105, nil, nil, "tailscale", "logout")
+		return (&SSHHost{Runner: run.Local{}, Target: sshx.Target{Dest: "pve1"}}).Exec(ctx, 105, nil, nil, "sleep", "60")
 	})
 }

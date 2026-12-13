@@ -98,7 +98,7 @@ func TestContextCancelKillsChild(t *testing.T) {
 }
 
 func TestMissingBinary(t *testing.T) {
-	err := Local{}.Run(context.Background(), Cmd{Name: "province-no-such-binary"})
+	err := Local{}.Run(context.Background(), Cmd{Name: "proxmox-transport-no-such-binary"})
 	var ee *ExitError
 	if err == nil || errors.As(err, &ee) {
 		t.Fatalf("err = %v, want a start error", err)
@@ -133,9 +133,8 @@ func TestGuestExitErrorKeepsStderrOutOfMessage(t *testing.T) {
 	}
 }
 
-// Tail is shared by concurrent writers (tofu's stdout and stderr in quiet
-// mode); under -race this catches a missing lock, and the content stays
-// capped at max.
+// Tail is shared by concurrent writers; under -race this catches a missing
+// lock, and the content stays capped at max.
 func TestTailConcurrentWritesStayCapped(t *testing.T) {
 	tl := NewTail(64)
 	var wg sync.WaitGroup
@@ -174,7 +173,7 @@ func TestTailCut(t *testing.T) {
 // newline) and the cut shows even when the tail has few lines.
 func TestTailCutStartsAtALineWithMarker(t *testing.T) {
 	const max, cut = 8 << 10, 10
-	const secret = "province@pve!cli=FAKE-EXAMPLE-0000-1111-222233334444"
+	const secret = "transport@pve!cli=FAKE-EXAMPLE-0000-1111-222233334444"
 	big := strings.Repeat("x", 999) + "\n"
 	rest := max + cut - len(secret) - 1
 	body := strings.Repeat(big, rest/len(big))

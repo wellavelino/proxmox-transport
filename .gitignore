@@ -1,17 +1,12 @@
-/province
+/proxmox-transport
 *.test
 *.out
 
-# Site config, tofu state and secrets live in each user's private repo,
-# never here.
-province.yaml
-province.yml
-*.tfstate
-*.tfstate.*
-*.tfvars
-.terraform/
+# Site config and secrets live in each user's private repo, never here.
+proxmox.yaml
+proxmox.yml
 .env
 .env.*
 
-# GoReleaser output.
+# Release build output.
 /dist/

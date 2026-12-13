@@ -1,5 +1,5 @@
 // Package proxmox reads from the Proxmox VE HTTP API. It never mutates:
-// changes go through tofu or over SSH.
+// changes go over SSH.
 package proxmox
 
 import (

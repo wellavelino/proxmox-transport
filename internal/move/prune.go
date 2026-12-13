@@ -14,8 +14,6 @@ type PruneOpts struct {
 	Host  string
 	Force bool // skip the "moved copy exists elsewhere" check
 	Yes   bool
-	// EnvAt names the province env recorded at host+vmid, or "".
-	EnvAt func(host string, vmid int) (string, error)
 }
 
 // PruneResult is the outcome of prune.
@@ -31,8 +29,8 @@ type PruneResult struct {
 }
 
 // Prune deletes the copy a move left behind: a stopped guest with
-// onboot=0, no protection, not a province env, and (unless Force) with a
-// guest of the same name on another host. Every check is a read.
+// onboot=0, no protection, and (unless Force) with a guest of the same
+// name on another host. Every check is a read.
 func (m *Mover) Prune(ctx context.Context, o PruneOpts) (*PruneResult, error) {
 	if !o.Yes {
 		return nil, errs.Refusedf("prune deletes guest %d and its disks on %s: pass --yes", o.VMID, o.Host)
@@ -43,15 +41,6 @@ func (m *Mover) Prune(ctx context.Context, o PruneOpts) (*PruneResult, error) {
 	h, err := m.Cfg.HostByName(o.Host)
 	if err != nil {
 		return nil, &errs.Error{Kind: errs.Refused, Err: err}
-	}
-	if o.EnvAt != nil {
-		name, err := o.EnvAt(h.Name, o.VMID)
-		if err != nil {
-			return nil, err
-		}
-		if name != "" {
-			return nil, errs.Refusedf("guest %d on %s is province env %s; use `province env destroy %s --yes`", o.VMID, h.Name, name, name)
-		}
 	}
 	api, err := m.Client(h)
 	if err != nil {
