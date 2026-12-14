@@ -177,3 +177,30 @@ func TestErrorsAreRedacted(t *testing.T) {
 		}
 	}
 }
+
+func TestVersionFlag(t *testing.T) {
+	o := runWith(t, nil, "--version")
+	if o.code != 0 || !strings.Contains(o.stdout, "proxmox-transport version ") {
+		t.Fatalf("%+v", o)
+	}
+}
+
+func TestUsageErrorsExit2AndFormatJSON(t *testing.T) {
+	o := runWith(t, nil, "move", "--from", "pve1")
+	if o.code != 2 || o.stderr == "" {
+		t.Fatalf("text usage error: %+v", o)
+	}
+	for _, args := range [][]string{
+		{"--json", "move"},
+		{"--json", "--bogus"},
+	} {
+		o = runWith(t, nil, args...)
+		var e struct {
+			Error string `json:"error"`
+			Code  string `json:"code"`
+		}
+		if o.code != 2 || json.Unmarshal([]byte(o.stdout), &e) != nil || e.Code != "refused" || e.Error == "" {
+			t.Errorf("%v: %+v (%+v)", args, o, e)
+		}
+	}
+}

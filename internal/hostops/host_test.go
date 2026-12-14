@@ -25,13 +25,13 @@ func newHost(t *testing.T, sudo bool) (*SSHHost, *runtest.Fake) {
 
 func TestExecSendsStdinToBashInGuest(t *testing.T) {
 	h, f := newHost(t, false)
-	f.On(remote("pct", "exec", "105", "--", "bash", "-s"), runtest.Response{Stdout: "PROVINCE_TS_IP=100.64.0.1\n"})
+	f.On(remote("pct", "exec", "105", "--", "bash", "-s"), runtest.Response{Stdout: "guest-out\n"})
 	var out bytes.Buffer
 	if err := h.Exec(context.Background(), 105, strings.NewReader("payload"), &out, "bash", "-s"); err != nil {
 		t.Fatal(err)
 	}
 	c := f.Calls()[0]
-	if c.Stdin != "payload" || out.String() != "PROVINCE_TS_IP=100.64.0.1\n" {
+	if c.Stdin != "payload" || out.String() != "guest-out\n" {
 		t.Fatalf("stdin=%q out=%q", c.Stdin, out.String())
 	}
 }
@@ -148,7 +148,7 @@ func TestSudoPrefixPropagates(t *testing.T) {
 	f.On(sshPrefix, runtest.Response{Stdout: "status: running\n"})
 	ctx := context.Background()
 	_, _ = h.Status(ctx, "lxc", 105)
-	_ = h.Exec(ctx, 105, nil, nil, "tailscale", "logout")
+	_ = h.Exec(ctx, 105, nil, nil, "hostname")
 	for _, argv := range [][]string{h.DumpCmd("lxc", 105).Argv(), h.ReceiveCmd("/x").Argv()} {
 		if !slices.Equal(argv[len(sshPrefix):len(sshPrefix)+2], []string{"sudo", "-n"}) {
 			t.Errorf("no sudo: %q", argv)

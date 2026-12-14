@@ -22,7 +22,7 @@ func pruneRig(t *testing.T) *rig {
 }
 
 func pruneOpts() PruneOpts {
-	return PruneOpts{VMID: 105, Host: "pve1", Yes: true, EnvAt: func(string, int) (string, error) { return "", nil }}
+	return PruneOpts{VMID: 105, Host: "pve1", Yes: true}
 }
 
 func TestPruneHappyPath(t *testing.T) {
@@ -57,7 +57,6 @@ func TestPruneRefusals(t *testing.T) {
 	}{
 		"no --yes":        {func(r *rig, o *PruneOpts) { o.Yes = false }, errs.Refused, "--yes"},
 		"unknown host":    {func(r *rig, o *PruneOpts) { o.Host = "pve9" }, errs.Refused, "pve9"},
-		"province env":    {func(r *rig, o *PruneOpts) { o.EnvAt = func(string, int) (string, error) { return "demo", nil } }, errs.Refused, "env destroy demo"},
 		"not found":       {func(r *rig, o *PruneOpts) { o.VMID = 999 }, errs.Preflight, "not found"},
 		"running":         {func(r *rig, o *PruneOpts) { r.api["pve1"].Guests[0].Status = "running" }, errs.Preflight, "is running"},
 		"onboot=1":        {func(r *rig, o *PruneOpts) { r.api["pve1"].Configs[105]["onboot"] = "1" }, errs.Preflight, "onboot=0"},
@@ -118,7 +117,7 @@ func TestPruneSkipsHostsWithoutTokenInCopyCheck(t *testing.T) {
 	client := r.m.Client
 	r.m.Client = func(h config.Host) (proxmox.Client, error) {
 		if h.Name == "pve3" {
-			return nil, errs.Refusedf("PROVINCE_TOKEN_PVE3 (API token for host pve3) is not set")
+			return nil, errs.Refusedf("PT_TOKEN_PVE3 (API token for host pve3) is not set")
 		}
 		return client(h)
 	}
